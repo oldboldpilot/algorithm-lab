@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Laboratory: from brute force to insight</title>
+<meta name="description" content="Seven algorithm problems, brute force beside the better idea. Change the parameters, predict the count, and try to break it.">
+<meta property="og:title" content="Algorithm Laboratory: from brute force to insight">
+<meta property="og:description" content="Watch brute force and the better idea run side by side, change the parameters, and try to break it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b365d'/%3E%3Crect x='3' y='9' width='2.6' height='4' fill='%23ffd84d'/%3E%3Crect x='6.7' y='6' width='2.6' height='7' fill='%2300b894'/%3E%3Crect x='10.4' y='3' width='2.6' height='10' fill='%23f47230'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14263d;--navy:#1b365d;--mist:#eff6ff;--line:#b9c8dc;--look:#ffd84d;--ok:#7fd6a4;--dim:#93a1b3;--teal:#0f766e;--bad:#e2725b;--hue:#257de0;--one:#257de0;--two:#c2541b}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--navy);color:#fff;padding:14px 24px;border-bottom:6px solid var(--hue)}
+h1{font-size:24px;margin:0}header p{margin:4px 0 0;max-width:80ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px;border-bottom:1px solid var(--line)}
+button,select,input{font:inherit;color:inherit}
+button{background:#fff;border:1px solid var(--navy);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--mist)}button.main{background:var(--navy);color:#fff}
+nav button{border:2px solid var(--hue);border-left-width:9px}nav button[aria-pressed=true]{background:var(--hue);background:color-mix(in srgb,var(--hue) 24%,#fff);font-weight:700}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding:18px 24px;max-width:1400px;margin:auto}
+h2{margin:0 0 4px;font-size:22px}.why{margin:0 0 14px;max-width:85ch}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;margin-bottom:14px}
+label{display:flex;flex-direction:column;font-size:15px;font-weight:600}label input[type=range]{width:170px}
+label input[type=text]{width:120px;padding:4px 8px;border:1px solid var(--line);border-radius:6px}select{padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+section.p{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}section.left{border-top:6px solid var(--one)}section.right{border-top:6px solid var(--two)}
+section.p h3{margin:0;font-size:18px}.count{font-size:28px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+.note{min-height:3em}.stage{min-height:230px;overflow-x:auto}
+.cells{display:flex;flex-wrap:wrap;gap:4px}.c{min-width:40px;height:40px;padding:0 6px;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums}
+.look{background:var(--look)}.ok{background:var(--ok)}.in{background:var(--mist)}.out{color:var(--dim);border-style:dashed}.bad{background:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:220px}.bars i{flex:1;background:#7d9cc4;border-radius:3px 3px 0 0}.bars i.look{background:#e0a800}.bars i.ok{background:var(--teal)}.use{font-weight:600;border-left:6px solid var(--hue);padding-left:12px}.bars i.pivot{background:#c0392b}.bars i.small{background:#8e6bbf}.bars i.faint{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:4px 16px;min-height:2em;margin:8px 0;font:15px/1.6 ui-monospace,Consolas,monospace}
+.code{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 0;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace}
+.code div{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 8px;border-left:5px solid transparent}.code .key{border-left-color:#e0a800}.code .on{background:#ffe88a;font-weight:700}
+table{border-collapse:collapse}td,th{border:1px solid var(--line);width:46px;height:40px;text-align:center;font-variant-numeric:tabular-nums}
+svg{width:100%;max-width:640px;height:auto}svg text{font:600 17px system-ui,sans-serif;fill:var(--ink)}
+#check{font-weight:700;margin:14px 0 0;min-height:1.5em}#check.broke{background:#fde8e3;border-left:6px solid var(--bad);padding:8px 12px}
+.try{align-items:center;gap:8px 10px}.try b{margin-right:4px}#ask{flex-basis:100%;margin:0;font-weight:600}#ask:empty{display:none}
+.guess{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:4px 0;font-size:15px;min-height:36px}.guess label{flex-direction:row;align-items:center;gap:8px}.guess input{width:92px;padding:3px 8px;border:1px solid var(--line);border-radius:6px}
+#grow{margin-top:18px}#grow h3{margin:0 0 6px}#key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}#key span::before{content:'';display:inline-block;width:22px;border-top:4px solid var(--one);margin-right:8px;vertical-align:middle}#key .k2::before{border-color:var(--two)}#key .k3::before{border-top:3px dotted #5b6b80}
+svg text.tick{font-weight:400;font-size:15px}#data td,#data th{width:auto;height:auto;padding:4px 12px}summary{cursor:pointer;margin:6px 0}.keys{font-size:15px;margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Algorithm Laboratory</h1><p>Predict, run, change a parameter, explain why it changed, then try to break it. Both sides solve the same problem on the same clock. The code under each picture lights up as it runs; a gold bar marks the line that carries the insight.</p></header>
+<nav id="tabs" aria-label="Problems"></nav>
+<main>
+<h2 id="title"></h2><p class="why use" id="use"></p><p class="why" id="why"></p>
+<div class="row try"><b>Try to break it:</b><span class="row try" id="tries" style="margin:0"></span><p id="ask" role="status"></p></div>
+<div class="row" id="params"></div>
+<div class="row"><button class="main" id="play">Play</button><button id="back">Back</button><button id="step">Step</button><button id="next">Next key decision</button><button id="reset">Restart</button>
+<label>Speed<input type="range" id="speed" min="1" max="100" value="25"></label><label>Position<input type="range" id="scrub" min="0" value="0"></label></div>
+<div class="two" id="panels"></div><p id="check" role="status"></p>
+<section class="p" id="grow"><h3>How does the work grow?</h3><div id="key"></div><div id="plot"></div><p id="scale"></p><details><summary>The same numbers as a table</summary><table id="data"></table></details></section>
+<p class="keys">Keys: right and left arrows step, space plays, K jumps to the next key decision, R restarts. The address bar always holds your setup, so copying it shares exactly what you see.</p>
+</main>
+<script>
+'use strict';
+// ---------- model: every lab returns two runs; a run is {name, frames:[{n, note, d}], answer}
+function rng(seed){let s=(seed*2654435761+12345)>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// a drawing is a tree of plain nodes, turned into elements only when shown
+const el=(t,a,...k)=>({t,a:a||{},k:k.flat()});
+const cell=(v,c)=>el('div',{class:'c '+c},String(v)),cells=k=>el('div',{class:'cells'},k),para=s=>el('p',{},s);
+const CAP=20000,SWEEP={};
+// the logic behind each run, as Python; a leading * marks the line that carries the insight
+const PIVOT=['*    k = lo                       # the first item','*    k = random.randint(lo, hi)   # any item','*    k = median_of_three(a, lo, hi)'];
+const CODE={
+subL:['best = a[0]','for i in range(len(a)):','    total = 0','    for j in range(i, len(a)):','        total += a[j]','        best = max(best, total)'],
+subR:['# one pass','best = here = a[0]','for x in a[1:]:','*    if here < 0:','*        here = x      # drop the past','    else:','        here += x','    best = max(best, here)'],
+seaL:['def search(a, t):','    for i in range(len(a)):','        if a[i] == t:','            return i','    return -1'],
+seaR:['def search(a, t):','    lo, hi = 0, len(a) - 1','    while lo <= hi:','*        m = (lo + hi) // 2   # look in the middle','        if a[m] == t:','            return m','*        if a[m] < t:','*            lo = m + 1       # drop the left half','*        else:','*            hi = m - 1       # drop the right half','    return -1'],
+ins:['def sort(a):','    for i in range(1, len(a)):','        j = i','        while j > 0 and a[j-1] > a[j]:','            a[j-1], a[j] = a[j], a[j-1]','            j -= 1'],
+merge:['def sort(a):','    width = 1','    while width < len(a):','        for lo in range(0, len(a), 2 * width):','            a[lo:lo+2*width] = merge(a[lo:lo+width], a[lo+width:lo+2*width])','        width *= 2','def merge(left, right):','    out = []','    while left and right:','*        smaller = left if left[0] <= right[0] else right','        out.append(smaller.pop(0))','    return out + left + right'],
+quick:k=>['def sort(a, lo, hi):','    if lo >= hi: return',PIVOT[k],'    a[lo], a[k] = a[k], a[lo]','    pivot, m = a[lo], lo','    for i in range(lo + 1, hi + 1):','        if a[i] < pivot:','            m += 1','            a[i], a[m] = a[m], a[i]','    a[lo], a[m] = a[m], a[lo]    # pivot is home','    sort(a, lo, m - 1)','    sort(a, m + 1, hi)'].concat(k<2?[]:['def median_of_three(a, lo, hi):','    trio = [lo, (lo + hi) // 2, hi]','    return sorted(trio, key=lambda i: a[i])[1]']),
+edL:['def edits(i, j):','    if i == 0 or j == 0:','        return i + j','    return min(','        edits(i-1, j) + 1,                    # delete','        edits(i, j-1) + 1,                    # insert','        edits(i-1, j-1) + (a[i-1] != b[j-1])) # keep or change'],
+edR:['d = {}','for i in range(len(a) + 1):','    for j in range(len(b) + 1):','        if i == 0 or j == 0:','            d[i, j] = i + j','        else:','*            d[i, j] = min(        # look up, do not recompute','                d[i-1, j] + 1,','                d[i, j-1] + 1,','                d[i-1, j-1] + (a[i-1] != b[j-1]))'],
+pathL:['def shortest(u, seen, length):','    if u == "T":','        return length','    return min([shortest(v, seen | {v}, length + w)','                for v, w in roads[u] if v not in seen],','               default=inf)'],
+pathR:['dist, settled = {"S": 0}, set()','while len(settled) < len(dist):','*    u = min((v for v in dist if v not in settled),','*            key=dist.get)          # the nearest','    settled.add(u)                 # for good','    for v, w in roads[u]:','        if dist[u] + w < dist.get(v, inf):','            dist[v] = dist[u] + w'],
+quL:['for cols in product(range(n), repeat=n):','    if all(cols[r] != cols[s] and abs(cols[r] - cols[s]) != s - r','           for s in range(n) for r in range(s)):','        break                      # solved'],
+quR:['def place(cols):','    if len(cols) == n:','        return cols','    for x in range(n):','*        if safe(cols, x):          # check before going on','            done = place(cols + [x])','            if done: return done','    return None','def safe(cols, x):','    return all(x != c and abs(x - c) != len(cols) - r','               for r, c in enumerate(cols))'],
+satL:['def solve(values):','*    while (unit := forced(values)):   # only one way left','*        values = values | {unit}','    if failed(values): return None','    if satisfied(values): return values','    guess = busiest(values)','    return solve(values | {guess}) or solve(values | {-guess})'],
+satR:['for ratio in ratios:','    formulas = [random_formula(n, ratio) for _ in range(30)]','    results = [solve(f) for f in formulas]','    plot(ratio, share_solved(results), mean_guesses(results))']
+};
+const LABS={
+subarray:{title:'1. Maximum subarray',use:'When were we at our best? The question behind the best stretch of a season or a sales record.',why:'Find the run of neighbours with the largest sum. Brute force adds up every interval. The insight: a running sum that has gone negative can never help what comes next, so drop it.',
+ hue:'#257de0',
+ sizes:p=>[4,6,8,10,12,14,16].map(n=>[n,{...p,n}]),axis:'Length of the list',
+ tries:[
+  {name:'Only losses',ask:'Every number is negative. What should the best run be now? Did the specification say?',set:{neg:100}},
+  {name:'Only gains',ask:'Nothing is ever dropped. Where does the best run end?',set:{neg:0}},
+  {name:'Longer list',ask:'Length 16. By how much does each count grow?',set:{n:16,neg:45}}],
+ params:[['n','Length',4,16,9],['neg','Percent negative',0,100,45],['seed','Example',1,50,3]],
+ build(p){const r=rng(p.seed),a=Array.from({length:p.n},()=>{const v=1+Math.floor(r()*9);return r()*100<p.neg?-v:v});
+  const L=[],R=[];let n=0,best=-1e9,bi=0,bj=0;
+  for(let i=0;i<a.length;i++){let s=0;for(let j=i;j<a.length;j++){s+=a[j];n++;if(s>best){best=s;bi=i;bj=j}L.push({n,l:[4,5],v:{i,j,total:s,best},note:`Interval ${i} to ${j} sums to ${s}. Best so far: ${best}.`,d:{a,i,j,bi,bj}})}}
+  let cur=0,st=0,b2=-1e9,x=0,y=0;n=0;
+  a.forEach((v,j)=>{const drop=j>0&&cur<0;if(j===0||drop){cur=v;st=j}else cur+=v;n++;if(cur>b2){b2=cur;x=st;y=j}R.push({n,l:j===0?[1]:drop?[3,4,7]:[5,6,7],v:{x:v,here:cur,best:b2},note:(drop?'The sum so far was negative, so drop it. ':'')+`Best sum ending here: ${cur}. Best so far: ${b2}.`,d:{a,i:st,j,bi:x,bj:y}})});
+  return{left:{name:'Every interval',code:CODE.subL,unit:'additions',frames:L,answer:best},right:{name:'Carry the best',code:CODE.subR,unit:'additions',frames:R,answer:b2},ok:best===b2&&a.slice(x,y+1).reduce((s,v)=>s+v,0)===b2,check:`Both report ${b2}, and the marked interval really sums to ${b2}.`}},
+ draw:d=>[cells(d.a.map((v,k)=>cell(v,k>=d.i&&k<=d.j?'look':k>=d.bi&&k<=d.bj?'ok':''))),para('Yellow: being looked at. Green: best so far.')]},
+search:{title:'2. Searching a sorted list',use:'Is it here, and where? The question behind every register, dictionary and contact list.',why:'Brute force looks at every item. The insight: one look at the middle of a sorted list rules out half of it. Turn on repeats and ask whether "find the item" was a complete specification.',
+ hue:'#f47230',
+ sizes:p=>[4,8,12,16,20,24,28,32,36,40].map(n=>[n,{...p,n,t:40}]),axis:'Length of the list, when the item is not there',
+ tries:[
+  {name:'Repeated values',ask:'Both answers can be right and still differ. What did the specification forget to say?',set:{n:24,t:17,rep:'yes'}},
+  {name:'The last item',ask:'The worst case for looking at everything. How many looks does halving need?',set:{n:40,t:39,rep:'no'}},
+  {name:'Not there',ask:'How do we know it is missing without looking at every item?',set:{n:40,t:40,rep:'no'}}],
+ params:[['n','Length',4,40,24],['t','Look for the item at position',0,40,17],['rep','Repeated values','select',['no','yes']]],
+ build(p){const a=Array.from({length:p.n},(_,i)=>p.rep==='yes'?3+4*Math.floor(i/4):3+2*i),t=p.t<p.n?a[p.t]:a[p.n-1]+1,L=[],R=[];let ans=-1;
+  for(let i=0;i<a.length;i++){const hit=a[i]===t;L.push({n:i+1,l:hit?[2,3]:[2],v:{i,'a[i]':a[i],t},note:hit?`Found ${t} at position ${i}.`:`${a[i]} is not ${t}.`,d:{a,lo:i,hi:a.length-1,m:i,hit}});if(hit){ans=i;break}}
+  let lo=0,hi=a.length-1,n=0,b=-1;while(lo<=hi){const m=(lo+hi)>>1,hit=a[m]===t;n++;R.push({n,l:hit?[3,4,5]:a[m]<t?[3,6,7]:[3,8,9],v:{lo,hi,m,'a[m]':a[m],t},note:hit?`Found ${t} at position ${m}.`:`${a[m]} is ${a[m]<t?'too small: everything to its left is out':'too big: everything to its right is out'}.`,d:{a,lo,hi,m,hit}});if(hit){b=m;break}if(a[m]<t)lo=m+1;else hi=m-1}
+  const ok=(ans===-1)===(b===-1)&&(b===-1||a[b]===t);
+  return{left:{name:'Look at every item',code:CODE.seaL,unit:'looks',frames:L,answer:ans},right:{name:'Halve what is left',code:CODE.seaR,unit:'looks',frames:R,answer:b},ok,check:ans===b?(b<0?`Both report that ${t} is absent.`:`Both report position ${b}.`):`Position ${ans} or position ${b}? Both hold ${t}, so both are right. The specification never said which one to return.`}},
+ draw:d=>[cells(d.a.map((v,k)=>cell(v,k===d.m?(d.hit?'ok':'look'):k<d.lo||k>d.hi?'out':'in'))),para('Dashed: ruled out.')]},
+sort:{title:'3. Sorting',use:'We sort in order to act: to rank, to choose the best, or to avoid the worst. All three rest on one thing, comparing two items, so comparisons are what we count.',why:'Insertion sort repairs one neighbouring pair at a time. The insight: two sorted halves merge cheaply, or a pivot splits the work in two. Give quicksort a sorted list and a first-item pivot, and watch the insight disappear.',
+ hue:'#00b894',
+ sizes:p=>[6,10,15,20,25,30,35,40].map(n=>[n,{...p,n}]),axis:'Length of the list',floor:n=>{let b=0;for(let i=2;i<=n;i++)b+=Math.log2(i);return Math.ceil(b-1e-9)},floorName:'In the worst case, no method that compares can need fewer',
+ tries:[
+  {name:'Sorted already',ask:'The list needs no work at all. Why is quicksort slow?',set:{n:24,order:'already sorted',alg:'quicksort, first item as pivot'}},
+  {name:'Change one line',ask:'The same sorted list, but the pivot is the median of three. What changed?',set:{n:24,order:'already sorted',alg:'quicksort, median of three'}},
+  {name:'Many ties',ask:'Only a few different values. Does a random pivot still split the list well?',set:{n:40,order:'few distinct values',alg:'quicksort, random pivot'}}],
+ params:[['n','Length',6,40,24],['order','Input order','select',['random','already sorted','reversed','up then down','few distinct values']],['alg','Compare with','select',['quicksort, random pivot','quicksort, first item as pivot','quicksort, median of three','merge sort']],['seed','Example',1,50,5]],
+ build(p){const r=rng(p.seed);let a=Array.from({length:p.n},(_,i)=>p.order==='few distinct values'?1+Math.floor(r()*4)*Math.floor(p.n/4):i+1);
+  if(p.order==='random')for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(p.order==='reversed')a.reverse();if(p.order==='up then down')a=a.filter((_,i)=>i%2===0).concat(a.filter((_,i)=>i%2).reverse());
+  const inv=x=>{let c=0;for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++)c+=x[i]>x[j];return c},L=[],R=[];let b=a.slice(),n=0;
+  const add=(F,x,h,m,l,v,z)=>F.push({n,l,v,note:`${m} Pairs still out of order: ${inv(x)}.`,d:{a:x.slice(),h,...z}});
+  add(L,b,[],'Start.',[0],{n:b.length});for(let i=1;i<b.length;i++){let j=i;while(j>0){n++;const sw=b[j-1]>b[j];if(sw)[b[j-1],b[j]]=[b[j],b[j-1]];add(L,b,[j-1,j],sw?'Swap neighbours.':'In order: stop.',sw?[3,4,5]:[3],{i,j,'a[j-1]':b[j-1],'a[j]':b[j]});if(!sw)break;j--}}
+  const s1=b;b=a.slice();n=0;add(R,b,[],'Start.',[0],{n:b.length});
+  if(p.alg==='merge sort'){for(let w=1;w<b.length;w*=2)for(let lo=0;lo<b.length;lo+=2*w){const A=b.slice(lo,lo+w),B=b.slice(lo+w,lo+2*w),o=[];while(A.length&&B.length){const x=A[0],y=B[0],f=x<=y;n++;add(R,b,[lo+w-A.length,lo+w+Math.min(w,b.length-lo-w)-B.length],`Fronts ${x} and ${y}: take ${f?x:y}.`,[8,9,10],{width:w,'left[0]':x,'right[0]':y,out:o.concat(f?x:y).join(' ')},{lo,hi:Math.min(lo+2*w,b.length)-1});o.push(f?A.shift():B.shift())}const m=o.concat(A,B);m.forEach((v,k)=>b[lo+k]=v);add(R,b,m.map((_,k)=>lo+k),`Two runs of up to ${w} are now one.`,[4,11],{width:w,lo},{lo,hi:lo+m.length-1})}}
+  else{const st=[[0,b.length-1]],home=[],kind=p.alg.includes('first')?0:p.alg.includes('random')?1:2;while(st.length){const[lo,hi]=st.pop();if(lo>hi)continue;if(lo===hi){home.push(lo);add(R,b,[],`Position ${lo} is alone, so it is sorted.`,[1],{lo,hi},{lo,hi,home:home.slice()});continue}
+   const mid=(lo+hi)>>1;let k=lo;if(kind===1)k=lo+Math.floor(r()*(hi-lo+1));if(kind===2){k=[lo,mid,hi].sort((x,y)=>b[x]-b[y])[1];n+=3}
+   add(R,b,kind===2?[lo,mid,hi]:[],[`Pivot rule: take the first item, ${b[k]}.`,`Pivot rule: pick a random position between ${lo} and ${hi}. It is ${k}, holding ${b[k]}.`,`Pivot rule: look at ${b[lo]}, ${b[mid]} and ${b[hi]}, and take the middle value, ${b[k]}.`][kind],[2],{lo,hi,k,'a[k]':b[k]},{lo,hi,p:k,home:home.slice()});
+   [b[lo],b[k]]=[b[k],b[lo]];const v=b[lo];let m=lo;add(R,b,[],`Park the pivot ${v} at the left end.`,[3,4],{lo,hi,pivot:v,m},{lo,hi,p:lo,m,home:home.slice()});
+   for(let i=lo+1;i<=hi;i++){n++;const c=b[i],s=c<v;if(s){m++;[b[i],b[m]]=[b[m],b[i]]}add(R,b,[s?m:i],s?`${c} is smaller than the pivot ${v}: move it to the small side.`:`${c} is not smaller than the pivot ${v}: leave it.`,s?[5,6,7,8]:[5,6],{lo,hi,pivot:v,i,m},{lo,hi,p:lo,m,home:home.slice()})}
+   [b[lo],b[m]]=[b[m],b[lo]];home.push(m);add(R,b,[],`Pivot ${v} is home at position ${m}: ${m-lo} on its left, ${hi-m} on its right.`+(hi-lo>3&&Math.min(m-lo,hi-m)===0?' A useless split: only the pivot was removed.':''),[9,10,11],{lo,hi,m,left:m-lo,right:hi-m},{lo,hi,p:m,home:home.slice()});st.push([m+1,hi],[lo,m-1])}}
+  const ref=a.slice().sort((x,y)=>x-y),same=x=>x.every((v,i)=>v===ref[i]);
+  return{left:{name:'Insertion sort',code:CODE.ins,unit:'comparisons',frames:L,answer:s1},right:{name:p.alg,code:p.alg==='merge sort'?CODE.merge:CODE.quick(p.alg.includes('first')?0:p.alg.includes('random')?1:2),unit:'comparisons',frames:R,answer:b},ok:same(s1)&&same(b),check:'Both lists are in order and hold the same items they started with.'}},
+ draw:d=>{const m=Math.max(...d.a),q=d.p!==undefined||d.home,cls=k=>k===d.p?'pivot':d.h.includes(k)?'look':d.home&&d.home.includes(k)?'ok':d.lo!==undefined&&(k<d.lo||k>d.hi)?'faint':d.m!==undefined&&k>d.lo&&k<=d.m?'small':'';
+  return[el('div',{class:'bars'},d.a.map((v,k)=>el('i',{class:cls(k),style:`height:${100*v/m}%`}))),para(q?'Red: the pivot. Gold: being looked at. Purple: smaller than the pivot. Green: in its final place. Pale: not part of this step.':'Gold: being looked at.')]}},
+edit:{title:'4. Edit distance',use:'How close are these two? The question behind spelling correction and comparing DNA.',why:'How many single-letter edits turn one word into the other? Plain recursion solves the same small problems again and again: the left table counts how often. The insight: write each answer down once.',
+ hue:'#f2a600',
+ sizes:p=>[1,2,3,4,5].map(n=>[n,{a:'THERE'.slice(0,n),b:'WHERE'.slice(0,n)}]),axis:'Letters in each word (THERE and WHERE, cut short)',log:1,
+ tries:[
+  {name:'The same word',ask:'Nothing needs to change. How hard does plain recursion still work?',set:{a:'SNOW',b:'SNOW'}},
+  {name:'Look-alikes',ask:'THERE and WHERE. Which problem is solved most often, and why?',set:{a:'THERE',b:'WHERE'}},
+  {name:'An empty word',ask:'How many edits, and how many subproblems?',set:{a:'',b:'SUNNY'}}],
+ params:[['a','First word','text','SNOW'],['b','Second word','text','SUNNY']],
+ build(p){const a=p.a.slice(0,5).toUpperCase(),b=p.b.slice(0,5).toUpperCase(),L=[],R=[];let n=0;const vis=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  const f=(i,j)=>{n++;vis[i][j]++;L.push({n,l:!i||!j?[1,2]:[3,4,5,6],v:{i,j,'times solved':vis[i][j]},note:`Solving "${a.slice(0,i)}" to "${b.slice(0,j)}" for time number ${vis[i][j]}.`,d:{a,b,g:vis.map(x=>x.slice()),i,j,heat:1}});if(!i||!j)return i+j;return Math.min(f(i-1,j)+1,f(i,j-1)+1,f(i-1,j-1)+(a[i-1]!==b[j-1]))};const x=f(a.length,b.length);
+  const g=vis.map(r=>r.map(()=>''));n=0;for(let i=0;i<=a.length;i++)for(let j=0;j<=b.length;j++){g[i][j]=!i||!j?i+j:Math.min(g[i-1][j]+1,g[i][j-1]+1,g[i-1][j-1]+(a[i-1]!==b[j-1]));n++;R.push({n,l:!i||!j?[3,4]:[6,7,8,9],v:!i||!j?{i,j}:{i,j,delete:g[i-1][j]+1,insert:g[i][j-1]+1,'keep or change':g[i-1][j-1]+(a[i-1]!==b[j-1])},note:`"${a.slice(0,i)}" to "${b.slice(0,j)}" takes ${g[i][j]}.`,d:{a,b,g:g.map(r=>r.slice()),i,j}})}
+  const y=g[a.length][b.length];return{left:{name:'Plain recursion',code:CODE.edL,unit:'subproblems',frames:L,answer:x},right:{name:'Remember each answer',code:CODE.edR,unit:'subproblems',frames:R,answer:y},ok:x===y,check:`Both report ${y} edit${y===1?'':'s'}.`}},
+ draw:d=>{const m=Math.max(1,...d.g.flat().map(Number)),here=(i,j)=>i===d.i&&j===d.j;
+  const td=(v,i,j)=>el('td',here(i,j)?{class:'look'}:d.heat&&v?{style:`background:rgba(226,114,91,${(.1+.75*Math.log(1+v)/Math.log(1+m)).toFixed(2)})`}:{},String(v));
+  return[el('table',{},el('tr',{},el('th'),el('th',{},'-'),[...d.b].map(c=>el('th',{},c))),d.g.map((r,i)=>el('tr',{},el('th',{},i?d.a[i-1]:'-'),r.map((v,j)=>td(v,i,j))))),para(d.heat?'Each cell shows how many times it has been solved.':'Each cell is solved once.')]}},
+path:{title:'5. Shortest path',use:'Which way should we go? The question behind maps, and behind messages crossing a network.',why:'Brute force walks every route from S to T. The insight: the nearest unsettled place can be settled for good, because any other way there is already longer, as long as no road is negative. Change a road, or close one, and see which conclusions survive.',
+ hue:'#ee7fac',
+ tries:[
+  {name:'A negative road',ask:'The insight assumed that going further never gets cheaper. What breaks, and what notices?',set:{sa:1,ba:-3,ae:3,closed:'none'}},
+  {name:'Close a road',ask:'B to A is shut. Which settled distances change, and which survive?',set:{sa:4,ba:2,ae:3,closed:'B to A'}},
+  {name:'A tie',ask:'Two routes to A are equally long. Does it matter which is kept?',set:{sa:3,ba:2,ae:3,closed:'none'}}],
+ params:[['sa','Road S to A',1,9,4],['ba','Road B to A',-5,9,2],['ae','Road A to E',1,9,3],['closed','Close a road','select',['none','B to A','A to E','E to C','C to T']]],
+ build(p){let G=[['S','A',p.sa],['S','B',1],['B','A',p.ba],['A','C',5],['B','E',7],['A','E',p.ae],['E','C',1],['C','T',3],['E','T',6]];const shut=p.closed==='none'?null:p.closed[0]+p.closed[p.closed.length-1];G=G.filter(e=>e[0]+e[1]!==shut);
+  const L=[],R=[];let n=0,best=1e9,bp=[];const go=(u,path,len)=>{if(u==='T'){n++;if(len<best){best=len;bp=path}L.push({n,l:[1,2],v:{length:len,best},note:`Route ${path.join(' ')} has length ${len}. Best so far: ${best}.`,d:{G,on:path,lab:{},done:[]}});return}for(const[a,b,w]of G)if(a===u&&!path.includes(b))go(b,path.concat(b),len+w)};go('S',['S'],0);
+  const dist={S:0},pre={},done=[];n=0;for(;;){const o=Object.keys(dist).filter(v=>!done.includes(v)).sort((a,b)=>dist[a]-dist[b]||(a<b?-1:1));if(!o.length)break;const u=o[0];done.push(u);n++;const way=x=>{const q=[x];while(q[0]!=='S')q.unshift(pre[q[0]]);return q},snap=(l,v,note,e)=>R.push({n,l,v,note,d:{G,on:way(u),lab:{...dist},done:done.slice(),e}});
+   snap([2,3,4],{u,'dist[u]':dist[u],waiting:o.slice(1).map(x=>x+':'+dist[x]).join(' ')||'none'},`Nearest unsettled place: ${u}, at ${dist[u]}. Settle it for good.`);
+   for(const[a,b,w]of G)if(a===u){const old=dist[b],nw=dist[u]+w,up=old===undefined||nw<old,late=up&&done.includes(b);if(up){dist[b]=nw;pre[b]=u}snap(up?[5,6,7]:[5,6],{u,v:b,w,'dist[u] + w':nw,'old dist[v]':old===undefined?'none':old},up?`Through ${u}, ${b} is ${nw} away${old===undefined?'':`, better than ${old}`}.${late?` But ${b} was already settled for good. The promise is broken, and what was built on it is not repaired.`:''}`:`Through ${u}, ${b} would be ${nw} away. Keep ${old}.`,[a,b])}}
+  const cut=G.find(([a,b,w])=>a in dist&&dist[b]>dist[a]+w),cert=!cut;return{left:{name:'Every route',code:CODE.pathL,unit:'routes walked',frames:L,answer:best},right:{name:'Settle the nearest (Dijkstra)',code:CODE.pathR,unit:'places settled',frames:R,answer:dist.T},ok:best===dist.T&&cert,check:cert?`Both report ${dist.T}. Certificate: no road offers a shortcut to any settled distance.`:`Every route finds ${best}; settling the nearest says ${dist.T}. The certificate exposes it: the road ${cut[0]} to ${cut[1]} still offers a shortcut. A negative road breaks the assumption the insight rests on.`}},
+ draw:d=>{const P={S:[45,130],A:[190,50],B:[190,210],C:[400,50],E:[400,210],T:[550,130]},on=(a,b)=>{const i=d.on.indexOf(a);return i>=0&&d.on[i+1]===b};
+  const road=([a,b,w])=>{const[x,y]=P[a],[u,v]=P[b],l=Math.hypot(u-x,v-y),k=30/l,ux=(u-x)/l,uy=(v-y)/l,tx=u-(u-x)*k,ty=v-(v-y)*k,mx=x+(u-x)*.45,my=y+(v-y)*.45,c=d.e&&d.e[0]===a&&d.e[1]===b?'#c2541b':on(a,b)?'#0f766e':'#8fa3bd',z=on(a,b)?15:11;
+   return[el('line',{x1:x+(u-x)*k,y1:y+(v-y)*k,x2:tx-ux*z*.8,y2:ty-uy*z*.8,stroke:c,'stroke-width':on(a,b)?6:2}),el('polygon',{fill:c,points:`${tx},${ty} ${tx-ux*z-uy*z*.5},${ty-uy*z+ux*z*.5} ${tx-ux*z+uy*z*.5},${ty-uy*z-ux*z*.5}`}),el('circle',{cx:mx,cy:my,r:13,fill:'#fff'}),el('text',{x:mx,y:my+6,'text-anchor':'middle'},String(w))]};
+  const place=([k,[x,y]])=>[el('circle',{cx:x,cy:y,r:28,fill:d.done.includes(k)?'#7fd6a4':d.on.includes(k)?'#ffd84d':'#eff6ff',stroke:'#1b365d','stroke-width':2}),el('text',{x,y:y+6,'text-anchor':'middle'},k+(k in d.lab?':'+d.lab[k]:''))];
+  return[el('svg',{viewBox:'0 0 600 260',role:'img','aria-label':'Road map'},d.G.map(road).flat(),Object.entries(P).map(place).flat())]}},
+queens:{title:'6. N queens',use:'Can every rule hold at once? The question behind timetables and seating plans.',why:'Place one queen in each row so that none attack. Brute force fills the whole board before checking. The insight: a clash dooms every board that contains it, so check early and prune.',
+ hue:'#008a17',
+ sizes:p=>[4,5,6,7,8].map(n=>[n,{n}]),axis:'Board size. Both stop at the first solution, so the counts jump about',log:1,
+ tries:[
+  {name:'Smallest board',ask:'Size 4. Which first column can never work?',set:{n:4}},
+  {name:'Full board',ask:'Size 8. Brute force gives up. How does checking early get away with so little?',set:{n:8}}],
+ params:[['n','Board size',4,8,6]],
+ build(p){const N=p.n,clash=c=>{for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)if(c[i]===c[j]||Math.abs(c[i]-c[j])===j-i)return[i,j];return null},L=[],R=[];let n=0,l=null,c=Array(N).fill(0);
+  for(;;){n++;const x=clash(c);L.push({n,l:x?[1,2]:[1,2,3],v:{cols:c.map(q=>q+1).join(' ')},note:x?`Full board, but rows ${x[0]+1} and ${x[1]+1} clash.`:'Solved.',d:{N,c:c.slice(),x}});if(!x){l=c.slice();break}if(n>=CAP){L[L.length-1].note=`Stopped after ${CAP.toLocaleString('en')} boards of ${(N**N).toLocaleString('en')}.`;break}let k=N-1;while(k>=0&&++c[k]===N)c[k--]=0;if(k<0)break}
+  n=0;let s=null;const go=c=>{for(let x=0;x<N&&!s;x++){const t=c.concat(x),y=clash(t);n++;R.push({n,l:y?[4,9]:t.length===N?[4,5,1,2]:[4,5],v:{row:t.length,column:x+1,cols:c.map(q=>q+1).join(' ')||'none'},note:y?`Row ${t.length}, column ${x+1}: clash with row ${y[0]+1}. Prune.`:t.length===N?'Solved.':`Row ${t.length}, column ${x+1}: safe so far.`,d:{N,c:t,x:y}});if(y)continue;if(t.length===N)s=t;else go(t)}};go([]);
+  return{left:{name:'Fill the board, then check',code:CODE.quL,unit:'boards',frames:L,answer:l},right:{name:'Check early (backtracking)',code:CODE.quR,unit:'placements',frames:R,answer:s},ok:!clash(s)&&s.length===N&&(!l||!clash(l)),check:'Certificate: the columns of the queens. Checking them takes one glance per pair.'}},
+ draw:d=>{const s=240/d.N;return[el('svg',{viewBox:'0 0 240 240',style:'max-width:260px',role:'img','aria-label':'Chess board'},
+  Array.from({length:d.N*d.N},(_,k)=>{const r=Math.floor(k/d.N),c=k%d.N;return el('rect',{x:c*s,y:r*s,width:s,height:s,fill:(r+c)%2?'#c9d8ec':'#eff6ff'})}),
+  d.c.map((c,r)=>el('circle',{cx:(c+.5)*s,cy:(r+.5)*s,r:s*.32,fill:d.x&&d.x.includes(r)?'#e2725b':'#0f766e'})))]}},
+sat:{title:'7. Random 3-SAT: where the insight runs out',use:'Is there any choice that satisfies everyone? The question behind checking circuits and planning.',why:'Set each variable true or false so that every clause has a true literal. Left: a backtracking solver on one formula. Right: the same solver on 30 formulas at each ratio. Raise the number of variables and watch the drop sharpen and the hard region rise near it.',
+ hue:'#ec4647',
+ tries:[
+  {name:'Loose',ask:'Few rules. Why is a solution easy to find?',set:{n:40,ratio:20}},
+  {name:'At the edge',ask:'Close to the drop. Why is this where the work is?',set:{n:40,ratio:43}},
+  {name:'Tight',ask:'Many rules. Why does failure show up quickly?',set:{n:40,ratio:80}}],
+ params:[['n','Variables',10,40,20],['ratio','Clauses per variable',20,80,43,10],['seed','Example',1,50,1]],
+ build(p){const N=p.n,make=(r,m)=>Array.from({length:m},()=>{const v=[];while(v.length<3){const x=1+Math.floor(r()*N);if(!v.includes(x))v.push(x)}return v.map(x=>r()<.5?x:-x)});
+  const solve=(cl,F)=>{let n=0;const go=as=>{for(;;){let u=0;for(const c of cl){let f=0,q=0,sat=false;for(const l of c){const v=as[Math.abs(l)];if(v===undefined){f++;q=l}else if(v===(l>0)){sat=true;break}}if(sat)continue;if(!f){F&&F.push({n,l:[3],v:{guesses:n},note:'A clause has failed: go back.',d:{N,as:{...as},cl,bad:1}});return null}if(f===1){u=q;break}}if(!u)break;as[Math.abs(u)]=u>0;F&&F.length<CAP&&F.push({n,l:[1,2],v:{unit:u,guesses:n},note:`One clause has a single way left, so variable ${Math.abs(u)} must be ${u>0}. No guess needed.`,d:{N,as:{...as},cl}})}
+    const w={};let open=false;for(const c of cl){if(c.some(l=>as[Math.abs(l)]===(l>0)))continue;open=true;for(const l of c)if(as[Math.abs(l)]===undefined)w[l]=(w[l]||0)+1}if(!open){for(let i=1;i<=N;i++)if(as[i]===undefined)as[i]=true;F&&F.push({n,l:[4],v:{guesses:n},note:'Every clause is satisfied.',d:{N,as:{...as},cl}});return as}
+    const l=+Object.keys(w).sort((a,b)=>w[b]-w[a]||a-b)[0];for(const v of[l,-l]){n++;const t={...as};t[Math.abs(v)]=v>0;F&&F.length<CAP&&F.push({n,l:[5,6],v:{guess:v,guesses:n},note:`Guess that variable ${Math.abs(v)} is ${v>0}.`,d:{N,as:t,cl}});const s=go(t);if(s)return s}return null};const s=go({});return{s,n}};
+  const L=[],cl=make(rng(p.seed),Math.round(p.ratio/10*N)),A=solve(cl,L),R=[],pts=[];let k=0,bad=false;const memo=SWEEP[N]||(SWEEP[N]={});const good=(c,s)=>c.every(q=>q.some(l=>s[Math.abs(l)]===(l>0)));
+  for(let q=20;q<=80;q+=q>=35&&q<55?2.5:5){let y=0,d=0;if(memo[q])[y,d]=memo[q];else{for(let i=0;i<30;i++){const f=make(rng(1000*q+i+7*N),Math.round(q/10*N)),z=solve(f);if(z.s){y++;if(!good(f,z.s))bad=true}d+=z.n}memo[q]=[y,d]}k+=30;pts.push([q/10,y/30,d/30]);R.push({n:k,l:[0,1,2,3],v:{ratio:q/10,solvable:y,'mean guesses':(d/30).toFixed(1)},note:`At ${q/10} clauses per variable, ${Math.round(100*y/30)} percent have a solution and the solver needs ${(d/30).toFixed(1)} guesses on average.`,d:{pts:pts.slice(),r:p.ratio/10}})}
+  return{left:{name:'One formula',code:CODE.satL,unit:'guesses',frames:L,answer:!!A.s},right:{name:'Many formulas',code:CODE.satR,unit:'formulas solved',frames:R,answer:null},ok:!bad&&(!A.s||good(cl,A.s)),check:A.s?'Certificate: the assignment. Reading each clause once confirms it.':'No solution. There is no short certificate to read here: the evidence is the whole failed search.'}},
+ draw:d=>{if(d.pts){const M=Math.max(...d.pts.map(q=>q[2]),1),X=x=>60+(x-2)*85,Y=y=>230-y*200,pl=(k,m,c)=>el('polyline',{points:d.pts.map(q=>`${X(q[0])},${Y(q[k]/m)}`).join(' '),fill:'none',stroke:c,'stroke-width':4});
+   return[el('svg',{viewBox:'0 0 600 280',role:'img','aria-label':'Share solvable and effort against ratio'},el('line',{x1:60,y1:230,x2:575,y2:230,stroke:'#1b365d'}),el('line',{x1:X(d.r),x2:X(d.r),y1:25,y2:230,stroke:'#93a1b3','stroke-dasharray':'6 5'}),
+    [2,3,4,5,6,7,8].map(v=>el('text',{x:X(v),y:252,'text-anchor':'middle'},String(v))),pl(1,1,'#1b365d'),pl(2,M,'#c2541b'),el('text',{x:62,y:18,style:'fill:#1b365d'},'Share with a solution'),el('text',{x:330,y:18,style:'fill:#c2541b'},`Guesses (peak ${M.toFixed(1)})`),el('text',{x:317,y:275,'text-anchor':'middle'},'Clauses per variable'))]}
+  const st=d.cl.map(c=>c.some(l=>d.as[Math.abs(l)]===(l>0))?'ok':c.every(l=>d.as[Math.abs(l)]!==undefined)?'bad':'in');
+  return[cells(Array.from({length:d.N},(_,i)=>{const v=d.as[i+1];return cell((i+1)+(v===undefined?'':v?' T':' F'),v===undefined?'out':v?'ok':'look')})),para(`${st.filter(x=>x==='ok').length} of ${d.cl.length} clauses satisfied, ${st.filter(x=>x==='bad').length} failed.`)]}}
+};
+// the final count of each side at every size; null where brute force was stopped early
+function growth(k,p){const L=LABS[k],last=r=>{const f=r.frames,n=f.length?f[f.length-1].n:0;return n>=CAP?null:n};return L.sizes?L.sizes(p).map(([n,q])=>{const r=L.build(q);return[n,last(r.left),last(r.right)]}):null}
+// a setup as text for the address bar, and back; anything unknown or out of range is ignored
+const start=k=>Object.fromEntries(LABS[k].params.map(q=>[q[0],q[2]==='select'?q[3][0]:q[2]==='text'?q[3]:q[4]]));
+const letters=s=>s.replace(/[^a-z]/gi,'').slice(0,5);
+const write=(k,p)=>k+'?'+new URLSearchParams(p);
+function read(s){const[k,q]=s.split('?');if(!Object.hasOwn(LABS,k))return null;const p=start(k),g=new URLSearchParams(q||'');for(const x of LABS[k].params){const v=g.get(x[0]);if(v===null)continue;if(x[2]==='select'){if(x[3].includes(v))p[x[0]]=v}else if(x[2]==='text')p[x[0]]=letters(v);else if(/^-?\d+$/.test(v))p[x[0]]=Math.min(x[3],Math.max(x[2],+v))}return[k,p]}
+function chart(L,rows,now){const lo=rows[0][0],hi=rows[rows.length-1][0],fl=L.floor?rows.map(r=>L.floor(r[0])):[],top=Math.max(...rows.flatMap(r=>[r[1]||0,r[2]||0]),...fl,1),W=600,H=300,
+  X=n=>64+(n-lo)/(hi-lo)*(W-150),up=L.log?Math.ceil(Math.log10(top)):top,Y=v=>H-48-(L.log?Math.log10(Math.max(v,1))/up:v/up)*(H-70),f=v=>v.toLocaleString('en');
+  const step=L.log?0:[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>top/s<=5)||2000,marks=L.log?Array.from({length:up+1},(_,i)=>10**i):Array.from({length:Math.floor(top/step)+1},(_,i)=>i*step);
+  const end=[1,2].map(c=>rows.filter(r=>r[c]!==null).pop()),near=end[0][0]===end[1][0]&&Math.abs(Y(end[0][1])-Y(end[1][2]))<20;
+  const line=c=>{const q=rows.filter(r=>r[c]!==null),s=['','#257de0','#c2541b'][c],e=q[q.length-1];return[el('polyline',{points:q.map(r=>X(r[0])+','+Y(r[c])).join(' '),fill:'none',stroke:s,'stroke-width':3}),q.map(r=>el('circle',{cx:X(r[0]),cy:Y(r[c]),r:r[0]===now?7:4,fill:s})),el('text',{x:X(e[0])+11,y:Y(e[c])+6+(near?(e[c]>=end[2-c][3-c]?-9:9):0)},f(e[c]))]};
+  return el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'How the work grows with size. The table below holds the same numbers.'},marks.map(v=>[el('line',{x1:64,x2:W-86,y1:Y(v),y2:Y(v),stroke:'#d5deea'}),el('text',{x:56,y:Y(v)+5,'text-anchor':'end',class:'tick'},f(v))]).flat(),
+   now>=lo&&now<=hi?[el('line',{x1:X(now),x2:X(now),y1:14,y2:H-48,stroke:'#93a1b3','stroke-dasharray':'6 5'})]:[],fl.length?[el('polyline',{points:rows.map((r,i)=>X(r[0])+','+Y(fl[i])).join(' '),fill:'none',stroke:'#5b6b80','stroke-width':2,'stroke-dasharray':'3 5'})]:[],
+   line(1).flat(),line(2).flat(),rows.map(r=>el('text',{x:X(r[0]),y:H-26,'text-anchor':'middle',class:'tick'},String(r[0]))),el('text',{x:(W-22)/2,y:H-4,'text-anchor':'middle',class:'tick'},L.axis))}
+if(typeof module!=='undefined')module.exports={LABS,CAP,CODE,growth,chart,read,write,start};
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const mount=(n,svg)=>{if(typeof n==='string')return document.createTextNode(n);svg=svg||n.t==='svg';const e=svg?document.createElementNS('http://www.w3.org/2000/svg',n.t):document.createElement(n.t);for(const k in n.a)e.setAttribute(k,n.a[k]);e.append(...n.k.map(x=>mount(x,svg)));return e};
+let cur,run,pos=0,timer=null,last=0;
+const val={},grown={};for(const k in LABS)val[k]=start(k);
+const len=()=>Math.max(run.left.frames.length,run.right.frames.length);
+function show(){const pair=(k,v)=>mount(el('span',{},el('b',{},k),' = '+v));for(const s of['left','right']){const f=run[s].frames,i=Math.min(pos,f.length-1),x=f[i];$(s+'n').textContent=x?x.n.toLocaleString('en'):'0';$(s+'t').textContent=(x?x.note:'Nothing to do.')+(i<pos||pos===len()-1&&i===f.length-1?' Finished.':'');$(s+'v').replaceChildren(...Object.entries(x?x.v:{}).map(([k,v])=>pair(k,v)));[...$(s+'c').children].forEach((e,q)=>{const on=!!x&&x.l.includes(q);e.classList.toggle('on',on);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')});$(s+'s').replaceChildren(...(x?LABS[cur].draw(x.d).map(n=>mount(n)):[]))}
+ $('scrub').value=pos;for(const s of['left','right'])if($(s+'g')){const f=run[s].frames,n=f.length?f[f.length-1].n:0,g=$(s+'g').value,off=Math.abs(g-n);$(s+'r').textContent=pos<f.length-1||g===''?'':off===0?'Exactly right.':`You said ${(+g).toLocaleString('en')}. It took ${n.toLocaleString('en')}${off<=n/10?': close.':'. What did you not expect?'}`}
+ $('check').className=pos===len()-1&&!run.ok?'broke':'';$('check').textContent=pos===len()-1?(run.ok?'Checked. ':'CHECK FAILED. ')+run.check:''}
+function build(){stop();run=LABS[cur].build(val[cur]);pos=0;$('scrub').max=len()-1;try{history.replaceState(null,'','#'+write(cur,val[cur]))}catch(e){}
+ $('panels').replaceChildren(...['left','right'].map(s=>mount(el('section',{class:'p '+s},el('h3',{},run[s].name),el('span',{class:'count',id:s+'n'}),' '+run[s].unit,run[s].answer===null?el('p',{class:'guess'},'One dot for every 30 formulas.'):el('p',{class:'guess'},el('label',{},'Predict the final count',el('input',{id:s+'g',type:'number',min:0,max:999999})),el('span',{id:s+'r'})),el('p',{class:'note',id:s+'t'}),el('div',{class:'stage',id:s+'s'}),el('div',{class:'vars',id:s+'v'}),el('div',{class:'code',id:s+'c',tabindex:0,role:'group','aria-label':'The logic, as Python. The lines now running are marked.'},run[s].code.map(t=>el('div',{class:t[0]==='*'?'key':''},t.replace(/^\*/,''))))))));for(const s of['left','right'])if($(s+'g'))$(s+'g').oninput=show;grow();show()}
+function grow(){const L=LABS[cur],q=L.params[0],p=val[cur];$('grow').hidden=!L.sizes;if(!L.sizes)return;const key=cur+JSON.stringify({...p,...(q[0]==='n'?{n:0}:{a:0,b:0}),t:0}),rows=grown[key]||(grown[key]=growth(cur,p)),now=q[0]==='n'?p.n:0,f=v=>v===null?'stopped at '+CAP.toLocaleString('en'):v.toLocaleString('en');
+ $('plot').replaceChildren(mount(chart(L,rows,now)));$('key').replaceChildren(...[['k1',run.left.name],['k2',run.right.name],...(L.floor?[['k3',L.floorName]]:[])].map(([c,t])=>mount(el('span',{class:c},t))));
+ $('scale').textContent=(L.log?'Each line up the side is ten times more work.':'')+(rows.some(r=>r[1]===null)?' The blue line ends where brute force was stopped.':'');$('data').replaceChildren(...[['Size',run.left.name,run.right.name],...rows].map((r,i)=>mount(el('tr',{},r.map(v=>el(i?'td':'th',{},i?f(v):v))))))}
+function stop(){cancelAnimationFrame(timer);timer=null;$('play').textContent='Play'}
+function tick(t){const v=+$('speed').value,gap=v<=60?700/(1+v/6):40,k=v<=60?1:Math.ceil(len()/((101-v)*12));if(t-last>=gap){last=t;pos=Math.min(pos+k,len()-1);show();if(pos===len()-1)return stop()}timer=requestAnimationFrame(tick)}
+function pick(k){cur=k;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('title').textContent=LABS[k].title;$('use').textContent=LABS[k].use;$('why').textContent=LABS[k].why;$('params').replaceChildren();document.body.style.setProperty('--hue',LABS[k].hue);$('ask').textContent='';
+ $('tries').replaceChildren(...LABS[k].tries.map(t=>{const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>{Object.assign(val[k],t.set);pick(k);$('ask').textContent=t.ask};return b}));
+ for(const q of LABS[k].params){const l=document.createElement('label'),c=document.createElement('span');let e;if(q[2]==='select'){e=document.createElement('select');q[3].forEach(o=>e.add(new Option(o,o)))}else{e=document.createElement('input');if(q[2]==='text'){e.type='text';e.maxLength=5}else{e.type='range';e.min=q[2];e.max=q[3]}}
+  e.value=val[k][q[0]];const cap=()=>c.textContent=q[1]+(e.type==='range'?': '+e.value/(q[5]||1):'');cap();e.addEventListener('input',()=>{val[k][q[0]]=e.type==='range'?+e.value:e.type==='text'?letters(e.value):e.value;cap();$('ask').textContent='';build()});l.append(c,e);$('params').append(l)}build()}
+for(const k in LABS){const b=document.createElement('button');b.textContent=LABS[k].title.split(':')[0];b.dataset.k=k;b.style.setProperty('--hue',LABS[k].hue);b.onclick=()=>pick(k);$('tabs').append(b)}
+$('play').onclick=()=>{if(timer)return stop();if(pos===len()-1)pos=0;$('play').textContent='Pause';timer=requestAnimationFrame(tick)};
+const isKey=q=>{const f=run.right.frames[q];return f&&f.l.some(z=>run.right.code[z][0]==='*')};
+$('next').onclick=()=>{stop();let q=pos+1;while(q<len()-1&&!isKey(q))q++;pos=Math.min(q,len()-1);show()};
+$('step').onclick=()=>{stop();pos=Math.min(pos+1,len()-1);show()};$('back').onclick=()=>{stop();pos=Math.max(pos-1,0);show()};$('reset').onclick=()=>{stop();pos=0;show()};$('scrub').oninput=e=>{stop();pos=+e.target.value;show()};
+const go=()=>{const s=read(location.hash.slice(1));if(s)val[s[0]]=s[1];pick(s?s[0]:'subarray')};addEventListener('hashchange',go);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select'))return;const b={ArrowRight:'step',ArrowLeft:'back',k:'next',r:'reset',' ':'play'}[e.key];if(!b||e.key===' '&&e.target.closest('button,summary'))return;e.preventDefault();$(b).click()});
+go()}
+</script>
+</body>
+</html>
